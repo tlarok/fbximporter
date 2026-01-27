@@ -328,8 +328,27 @@ std::vector<int> collectIntsFlat(const rapidjson::Value& group)
 
 void FbxToHkxConverter::addMesh(hkxScene *scene, FbxNode* meshNode, hkxNode* node, const char* hkxExtraData_path)
 {
-	const char* meshName = meshNode->GetName();
-	printf("Processing mesh %s\r\n", meshName);
+	std::string name(meshNode->GetName());
+	if (!name.empty())
+	{
+		// truncate at '|'
+		size_t pipePos = name.find('|');
+		if (pipePos != std::string::npos)
+			name = name.substr(0, pipePos);
+
+		// trim leading/trailing spaces
+		size_t firstChar = name.find_first_not_of(" \t");
+		size_t lastChar  = name.find_last_not_of(" \t");
+		if (firstChar != std::string::npos && lastChar != std::string::npos)
+			name = name.substr(firstChar, lastChar - firstChar + 1);
+		else
+			name.clear();
+	}
+
+	// Now make meshName point to the sanitized string
+	const char* meshName = name.c_str();  
+
+	printf("Processing mesh %s\r\n", name.c_str());
 	
 	int n_hkxvertexselectionsets;
 	int n_hkxfloatdatachannels;
