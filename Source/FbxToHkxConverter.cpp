@@ -298,7 +298,34 @@ void FbxToHkxConverter::addNodesRecursive(hkxScene *scene, FbxNode* fbxNode, hkx
 
 		hkxNode* newChildNode = new hkxNode();
 		{
-			newChildNode->m_name = fbxChildNode->GetName();
+			const char* rawName = fbxChildNode->GetName();
+			if (rawName)
+			{
+				std::string name(rawName);
+
+				size_t pipePos = name.find('|');
+				if (pipePos != std::string::npos)
+				{
+					// Take everything BEFORE '|'
+					name = name.substr(0, pipePos);
+				}
+
+				// Trim leading AND trailing whitespace
+				size_t firstChar = name.find_first_not_of(" \t");
+				if (firstChar == std::string::npos) 
+				{
+					// Entire string is whitespace
+					name.clear();
+				}
+				else 
+				{
+					size_t lastChar = name.find_last_not_of(" \t");
+					// Extract substring from first non-whitespace to last non-whitespace
+					name = name.substr(firstChar, lastChar - firstChar + 1);
+				}
+
+				newChildNode->m_name = name.c_str();
+			}
 			node->m_children.pushBack(newChildNode);
 		}
 
